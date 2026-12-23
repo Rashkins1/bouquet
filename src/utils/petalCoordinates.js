@@ -609,8 +609,8 @@ function buildButterfly(ctx, { center, size = 0.42, yaw = 0, pitch = -0.25, roll
     return v3(center.x + x3, center.y + y3, center.z + z3)
   }
 
-  const wingPal = [[0, '#7ec8f2'], [0.35, '#bfe9ff'], [0.7, '#d9f3ff'], [1, '#eefaff']]
-  const edgePal = [[0, '#6ab8e8'], [0.5, '#a8dcfa'], [1, '#d6f1ff']]
+  const wingPal = [[0, '#2e78c9'], [0.35, '#5aaeea'], [0.7, '#8fd0f6'], [1, '#c9ebff']]
+  const edgePal = [[0, '#2468b8'], [0.5, '#4f9edd'], [1, '#a9d9f8']]
   const bodyPal = [[0, '#3a2f2a'], [0.5, '#6a5a52'], [1, '#3a2f2a']]
 
   const makeWing = (side, upper) => {
@@ -639,7 +639,7 @@ function buildButterfly(ctx, { center, size = 0.42, yaw = 0, pitch = -0.25, roll
         decorate: (w) => {
           const u = w.tc, vv = Math.abs(v0)
           const c = lerpColor(wingPal, clamp(0.2 + u * 0.45 + vv * 0.2 + (rnd() - 0.5) * 0.08, 0, 1))
-          if (upper && u > 0.55 && vv < 0.35) c.lerp(new THREE.Color('#8fd4ff'), 0.18)
+          if (upper && u > 0.55 && vv < 0.35) c.lerp(new THREE.Color('#4fa3e3'), 0.2)
           Object.assign(w, { comp: COMP.PETAL, color: c, hinge, delay: clamp(0.72 + u * 0.08 + rnd() * 0.03, 0, 1), open: 0.85, sway: 0.15, aux: 0.2 })
         },
       })
@@ -1090,11 +1090,11 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
 
   pushGroup(decoCtx, null)
 
-  // white butterfly: flies in from the left after bouquet is built and lands on front white lily
+  // white/blue butterfly: flies in from the left after bouquet is built and lands on front white lily
   const bCtx = { rnd, picker, out: [] }
   const land = v3(0.18, 7.35, 1.85)
-  buildButterfly(bCtx, { center: land, size: 0.46, yaw: 0.18, pitch: -0.35, roll: 0.08 })
-  pushGroup(bCtx, null, { butterfly: { land, from: v3(-8.5, 9.0, 3.5) } })
+  buildButterfly(bCtx, { center: land, size: 0.72, yaw: 0.18, pitch: -0.35, roll: 0.08 })
+  pushGroup(bCtx, null, { butterfly: { land, from: v3(-9.5, 9.5, 3.5) } })
 
   return { groups, count: total, languages: langs.size, headBase: v3(0, 5.8, 0) }
 }

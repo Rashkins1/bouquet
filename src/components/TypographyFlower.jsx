@@ -11,6 +11,7 @@ import { solidVertex, solidFragment, glowVertex, glowFragment } from '../shaders
  */
 export default function TypographyFlower({ atlas, flower, uniforms }) {
   const butterflyRef = useRef()
+  const butterflyStart = useRef(null)
   const parts = useMemo(() => {
     const base = new THREE.PlaneGeometry(1, 1, 8, 1)
     const four = new Set(['iUV', 'iShape', 'iFrom', 'iColor', 'iMeta'])
@@ -55,20 +56,27 @@ export default function TypographyFlower({ atlas, flower, uniforms }) {
     const b = butterflyRef.current
     if (!b || !b.userData.butterfly) return
     const { land, from } = b.userData.butterfly
-    // Fly in after bouquet is mostly constructed (bloom nearing completion).
+    // Appear only after flowers have fully bloomed, then fly in from the left and land.
     const bloom = uniforms.uBloom.value
-    const t = THREE.MathUtils.clamp((bloom - 0.72) / 0.28, 0, 1)
+    if (bloom < 0.995) {
+      butterflyStart.current = null
+      b.visible = false
+      b.position.set(from.x - land.x, from.y - land.y, from.z - land.z)
+      return
+    }
+    if (butterflyStart.current === null) butterflyStart.current = clock.elapsedTime
+    const t = THREE.MathUtils.clamp((clock.elapsedTime - butterflyStart.current) / 3.5, 0, 1)
     const e = t * t * (3 - 2 * t) // smoothstep
     // geometry is built at landing position; offset group so it flies in from the left
     const ox = (from.x - land.x) * (1 - e)
-    const oy = (from.y - land.y) * (1 - e) + Math.sin(t * Math.PI) * 1.0 * (1 - e * 0.6)
+    const oy = (from.y - land.y) * (1 - e) + Math.sin(t * Math.PI) * 1.2 * (1 - e * 0.6)
     const oz = (from.z - land.z) * (1 - e)
-    const flutter = Math.sin(clock.elapsedTime * 9) * 0.18 * (1 - e)
+    const flutter = Math.sin(clock.elapsedTime * 10) * 0.22 * (1 - e)
     b.position.set(ox, oy + flutter, oz)
-    b.rotation.set(0, 0, (1 - e) * -0.15 + Math.sin(clock.elapsedTime * 9) * 0.04 * (1 - e))
+    b.rotation.set(0, 0, (1 - e) * -0.18 + Math.sin(clock.elapsedTime * 10) * 0.05 * (1 - e))
     // subtle bob when landed
-    if (t > 0.98) b.position.y += Math.sin(clock.elapsedTime * 2.2) * 0.015
-    b.visible = bloom > 0.6
+    if (t > 0.98) b.position.y += Math.sin(clock.elapsedTime * 2.2) * 0.02
+    b.visible = true
   })
 
   return (
